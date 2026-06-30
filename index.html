@@ -1,0 +1,522 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content="Aplikasi pengingat tugas mahasiswa untuk mengatur deadline, checklist, kalender, dan sesi fokus." />
+    <title>TugasKu - Pengingat Tugas Mahasiswa</title>
+    <link rel="preconnect" href="https://unpkg.com" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%23118c7b'/%3E%3Cpath d='M18 33l9 9 19-22' fill='none' stroke='white' stroke-width='7' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <aside class="sidebar" aria-label="Navigasi utama">
+        <a class="brand" href="#dashboard" data-view-link="dashboard">
+          <span class="brand-mark icon-wrap" aria-hidden="true">
+            <i data-lucide="book-check"></i>
+            <span class="fallback-icon">T</span>
+          </span>
+          <span>
+            <strong>TugasKu</strong>
+            <small>Reminder mahasiswa</small>
+          </span>
+        </a>
+
+        <nav class="nav-list">
+          <button class="nav-item is-active" type="button" data-view-link="dashboard">
+            <span class="icon-wrap" aria-hidden="true">
+              <i data-lucide="layout-dashboard"></i>
+              <span class="fallback-icon">D</span>
+            </span>
+            Dashboard
+          </button>
+          <button class="nav-item" type="button" data-view-link="tasks">
+            <span class="icon-wrap" aria-hidden="true">
+              <i data-lucide="list-checks"></i>
+              <span class="fallback-icon">L</span>
+            </span>
+            Tugas
+          </button>
+          <button class="nav-item" type="button" data-view-link="calendar">
+            <span class="icon-wrap" aria-hidden="true">
+              <i data-lucide="calendar-days"></i>
+              <span class="fallback-icon">K</span>
+            </span>
+            Kalender
+          </button>
+          <button class="nav-item" type="button" data-view-link="ux">
+            <span class="icon-wrap" aria-hidden="true">
+              <i data-lucide="network"></i>
+              <span class="fallback-icon">U</span>
+            </span>
+            Ide UX
+          </button>
+        </nav>
+
+        <div class="sidebar-note">
+          <span class="note-label">Project</span>
+          <strong>Website Pengingat Tugas Mahasiswa</strong>
+          <p>Input tugas, deadline, checklist, kalender, dan reminder harian.</p>
+        </div>
+      </aside>
+
+      <div class="content-shell">
+        <header class="topbar">
+          <div>
+            <p class="eyebrow">Web
+            </p>
+            <h1>Pengingat Tugas Mahasiswa</h1>
+          </div>
+          <div class="topbar-actions">
+            <button class="icon-button" type="button" id="notifyButton" title="Aktifkan notifikasi" aria-label="Aktifkan notifikasi">
+              <span class="icon-wrap" aria-hidden="true">
+                <i data-lucide="bell-ring"></i>
+                <span class="fallback-icon">!</span>
+              </span>
+            </button>
+            <button class="icon-button" type="button" id="themeButton" title="Ganti tema" aria-label="Ganti tema">
+              <span class="icon-wrap" aria-hidden="true">
+                <i data-lucide="moon"></i>
+                <span class="fallback-icon">M</span>
+              </span>
+            </button>
+          </div>
+        </header>
+
+        <main>
+          <section class="view is-active" id="dashboard" data-view="dashboard">
+            <div class="dashboard-header hero-panel">
+              <div class="hero-copy">
+                <p class="date-line" id="todayLine">Hari ini</p>
+                <h2>Ringkasan akademik</h2>
+                <p>Susun tugas, pantau deadline, dan jaga ritme belajar dari satu dashboard.</p>
+              </div>
+              <button class="primary-button" type="button" data-view-link="tasks" data-focus-form>
+                <span class="icon-wrap" aria-hidden="true">
+                  <i data-lucide="plus"></i>
+                  <span class="fallback-icon">+</span>
+                </span>
+                Tambah Tugas
+              </button>
+              <div class="hero-visual" aria-hidden="true">
+                <div class="visual-card visual-card-main">
+                  <span class="visual-bar"></span>
+                  <span class="visual-bar short"></span>
+                </div>
+                <div class="visual-card visual-card-stack">
+                  <span></span>
+                  <span></span>
+                  <span></span>
+                </div>
+                <div class="visual-badge">
+                  <i data-lucide="check"></i>
+                </div>
+              </div>
+            </div>
+
+            <div class="stat-grid" aria-label="Ringkasan tugas">
+              <article class="stat-card accent-teal">
+                <span class="stat-icon icon-wrap" aria-hidden="true">
+                  <i data-lucide="calendar-clock"></i>
+                  <span class="fallback-icon">J</span>
+                </span>
+                <strong id="statToday">0</strong>
+                <span>Deadline hari ini</span>
+              </article>
+              <article class="stat-card accent-coral">
+                <span class="stat-icon icon-wrap" aria-hidden="true">
+                  <i data-lucide="triangle-alert"></i>
+                  <span class="fallback-icon">!</span>
+                </span>
+                <strong id="statOverdue">0</strong>
+                <span>Terlambat</span>
+              </article>
+              <article class="stat-card accent-indigo">
+                <span class="stat-icon icon-wrap" aria-hidden="true">
+                  <i data-lucide="circle-check-big"></i>
+                  <span class="fallback-icon">C</span>
+                </span>
+                <strong id="statDone">0</strong>
+                <span>Selesai</span>
+              </article>
+              <article class="stat-card accent-amber">
+                <span class="stat-icon icon-wrap" aria-hidden="true">
+                  <i data-lucide="target"></i>
+                  <span class="fallback-icon">F</span>
+                </span>
+                <strong id="statFocus">0%</strong>
+                <span>Produktivitas</span>
+              </article>
+            </div>
+
+            <div class="dashboard-grid">
+              <section class="panel">
+                <div class="panel-heading">
+                  <div>
+                    <p class="eyebrow">Prioritas</p>
+                    <h3>Tugas Aktif</h3>
+                  </div>
+                  <button class="ghost-button" type="button" data-view-link="tasks">Lihat semua</button>
+                </div>
+                <div class="task-list compact" id="urgentTasks"></div>
+              </section>
+
+              <section class="panel focus-panel">
+                <div class="panel-heading">
+                  <div>
+                    <p class="eyebrow">Mode fokus</p>
+                    <h3 id="focusTaskTitle">Pilih tugas</h3>
+                  </div>
+                  <span class="status-pill" id="focusStatus">Siap</span>
+                </div>
+                <div class="focus-clock" id="focusClock">25:00</div>
+                <div class="button-row">
+                  <button class="secondary-button" type="button" id="focusStart">
+                    <span class="icon-wrap" aria-hidden="true">
+                      <i data-lucide="play"></i>
+                      <span class="fallback-icon">&gt;</span>
+                    </span>
+                    Mulai
+                  </button>
+                  <button class="ghost-button" type="button" id="focusReset">Reset</button>
+                </div>
+              </section>
+
+              <section class="panel">
+                <div class="panel-heading">
+                  <div>
+                    <p class="eyebrow">Kalender</p>
+                    <h3>Agenda hari ini</h3>
+                  </div>
+                  <button class="ghost-button" type="button" data-view-link="calendar">Buka kalender</button>
+                </div>
+                <div class="agenda-list" id="todayAgenda"></div>
+              </section>
+            </div>
+          </section>
+
+          <section class="view" id="tasks" data-view="tasks">
+            <div class="two-column-layout">
+              <section class="panel form-panel">
+                <div class="panel-heading">
+                  <div>
+                    <p class="eyebrow">Manajemen tugas</p>
+                    <h2 id="formTitle">Tambah tugas</h2>
+                  </div>
+                  <button class="ghost-button is-hidden" type="button" id="cancelEdit">Batal edit</button>
+                </div>
+
+                <form id="taskForm" class="task-form">
+                  <label>
+                    Nama tugas
+                    <input type="text" id="taskTitle" placeholder="Contoh: Laporan UI/UX" required />
+                  </label>
+                  <label>
+                    Mata kuliah
+                    <input type="text" id="taskCourse" placeholder="Contoh: Interaksi Manusia Komputer" required />
+                  </label>
+                  <div class="form-grid">
+                    <label>
+                      Deadline
+                      <input type="datetime-local" id="taskDeadline" required />
+                    </label>
+                    <label>
+                      Prioritas
+                      <select id="taskPriority">
+                        <option value="high">Tinggi</option>
+                        <option value="medium">Sedang</option>
+                        <option value="low">Rendah</option>
+                      </select>
+                    </label>
+                  </div>
+                  <label>
+                    Kategori
+                    <select id="taskCategory">
+                      <option value="Tugas">Tugas</option>
+                      <option value="Kuis">Kuis</option>
+                      <option value="Ujian">Ujian</option>
+                      <option value="Presentasi">Presentasi</option>
+                      <option value="Praktikum">Praktikum</option>
+                    </select>
+                  </label>
+                  <label>
+                    Reminder
+                    <select id="taskReminder">
+                      <option value="0">Tanpa reminder</option>
+                      <option value="10">10 menit sebelum</option>
+                      <option value="60" selected>1 jam sebelum</option>
+                      <option value="1440">1 hari sebelum</option>
+                    </select>
+                  </label>
+                  <label>
+                    Catatan
+                    <textarea id="taskNotes" rows="4" placeholder="Tambahkan detail singkat agar tidak lupa."></textarea>
+                  </label>
+                  <button class="primary-button full-width" type="submit" id="submitTask">
+                    <span class="icon-wrap" aria-hidden="true">
+                      <i data-lucide="save"></i>
+                      <span class="fallback-icon">S</span>
+                    </span>
+                    Simpan Tugas
+                  </button>
+                </form>
+              </section>
+
+              <section class="panel">
+                <div class="panel-heading">
+                  <div>
+                    <p class="eyebrow">Checklist</p>
+                    <h2>Daftar tugas</h2>
+                  </div>
+                  <div class="filter-group" role="group" aria-label="Filter tugas">
+                    <button class="filter-chip is-active" type="button" data-filter="all">Semua</button>
+                    <button class="filter-chip" type="button" data-filter="active">Aktif</button>
+                    <button class="filter-chip" type="button" data-filter="done">Selesai</button>
+                  </div>
+                </div>
+                <div class="task-toolbar">
+                  <label class="toolbar-field search-field">
+                    <span class="sr-only">Cari tugas</span>
+                    <span class="icon-wrap" aria-hidden="true">
+                      <i data-lucide="search"></i>
+                      <span class="fallback-icon">C</span>
+                    </span>
+                    <input type="search" id="taskSearch" placeholder="Cari tugas atau mata kuliah" autocomplete="off" />
+                  </label>
+                  <label class="toolbar-field select-field">
+                    <span class="sr-only">Filter prioritas</span>
+                    <select id="priorityFilter">
+                      <option value="all">Semua prioritas</option>
+                      <option value="high">Prioritas tinggi</option>
+                      <option value="medium">Prioritas sedang</option>
+                      <option value="low">Prioritas rendah</option>
+                    </select>
+                  </label>
+                </div>
+                <p class="result-summary" id="taskResultSummary"></p>
+                <div class="task-list" id="taskList"></div>
+              </section>
+            </div>
+          </section>
+
+          <section class="view" id="calendar" data-view="calendar">
+            <div class="calendar-layout">
+              <section class="panel calendar-panel">
+                <div class="panel-heading">
+                  <div>
+                    <p class="eyebrow">Jadwal</p>
+                    <h2 id="calendarTitle">Kalender</h2>
+                  </div>
+                  <div class="button-row">
+                    <button class="icon-button" type="button" id="prevMonth" title="Bulan sebelumnya" aria-label="Bulan sebelumnya">
+                      <span class="icon-wrap" aria-hidden="true">
+                        <i data-lucide="chevron-left"></i>
+                        <span class="fallback-icon">&lt;</span>
+                      </span>
+                    </button>
+                    <button class="ghost-button" type="button" id="todayMonth">Hari ini</button>
+                    <button class="icon-button" type="button" id="nextMonth" title="Bulan berikutnya" aria-label="Bulan berikutnya">
+                      <span class="icon-wrap" aria-hidden="true">
+                        <i data-lucide="chevron-right"></i>
+                        <span class="fallback-icon">&gt;</span>
+                      </span>
+                    </button>
+                  </div>
+                </div>
+                <div class="calendar-weekdays" aria-hidden="true">
+                  <span>Min</span>
+                  <span>Sen</span>
+                  <span>Sel</span>
+                  <span>Rab</span>
+                  <span>Kam</span>
+                  <span>Jum</span>
+                  <span>Sab</span>
+                </div>
+                <div class="calendar-grid" id="calendarGrid"></div>
+              </section>
+
+              <section class="panel">
+                <div class="panel-heading">
+                  <div>
+                    <p class="eyebrow">Tanggal dipilih</p>
+                    <h2 id="selectedDateTitle">Agenda</h2>
+                  </div>
+                </div>
+                <div class="agenda-list" id="selectedAgenda"></div>
+              </section>
+            </div>
+          </section>
+
+          <section class="view" id="ux" data-view="ux">
+            <div class="ux-grid ux-grid-updated">
+              <section class="panel ux-hero-panel">
+                <p class="eyebrow">Rancangan UX</p>
+                <h2>TugasKu sebagai command center tugas mahasiswa</h2>
+                <p class="body-copy">
+                  Fokus utama desain ini adalah membantu mahasiswa melihat tugas yang paling mendesak, mengatur deadline, dan menjaga ritme belajar tanpa harus membuka banyak catatan berbeda.
+                </p>
+                <div class="feature-strip">
+                  <span>Input tugas</span>
+                  <span>Search & filter</span>
+                  <span>Reminder custom</span>
+                  <span>Kalender</span>
+                  <span>Mode fokus</span>
+                </div>
+                <div class="ux-metrics" aria-label="Tujuan pengalaman pengguna">
+                  <article>
+                    <strong>&lt; 1 menit</strong>
+                    <span>Tambah tugas baru</span>
+                  </article>
+                  <article>
+                    <strong>3 klik</strong>
+                    <span>Lihat tugas prioritas</span>
+                  </article>
+                  <article>
+                    <strong>0 tugas</strong>
+                    <span>Terlewat tanpa sadar</span>
+                  </article>
+                </div>
+              </section>
+
+              <section class="panel persona-panel">
+                <p class="eyebrow">Target pengguna</p>
+                <div class="persona-card">
+                  <span class="persona-icon icon-wrap" aria-hidden="true">
+                    <i data-lucide="graduation-cap"></i>
+                    <span class="fallback-icon">M</span>
+                  </span>
+                  <div>
+                    <h3>Mahasiswa aktif semester 2-8</h3>
+                    <p>Sering mendapat tugas dari beberapa mata kuliah, mengerjakan proyek kelompok, dan membutuhkan pengingat yang cepat dipahami.</p>
+                  </div>
+                </div>
+                <div class="need-list">
+                  <span>Butuh tahu tugas terdekat</span>
+                  <span>Butuh prioritas yang jelas</span>
+                  <span>Butuh reminder sebelum deadline</span>
+                </div>
+              </section>
+
+              <section class="panel">
+                <p class="eyebrow">Insight masalah</p>
+                <div class="insight-grid">
+                  <article>
+                    <span class="icon-wrap" aria-hidden="true">
+                      <i data-lucide="clock-alert"></i>
+                    </span>
+                    <h3>Lupa deadline</h3>
+                    <p>Deadline dari dosen berbeda sering tercampur dengan jadwal pribadi.</p>
+                  </article>
+                  <article>
+                    <span class="icon-wrap" aria-hidden="true">
+                      <i data-lucide="list-filter"></i>
+                    </span>
+                    <h3>Prioritas kabur</h3>
+                    <p>Tugas penting tidak selalu terlihat karena daftar tugas terlalu panjang.</p>
+                  </article>
+                  <article>
+                    <span class="icon-wrap" aria-hidden="true">
+                      <i data-lucide="calendar-range"></i>
+                    </span>
+                    <h3>Jadwal tersebar</h3>
+                    <p>Catatan tugas, kalender, dan pengingat sering berada di aplikasi terpisah.</p>
+                  </article>
+                  <article>
+                    <span class="icon-wrap" aria-hidden="true">
+                      <i data-lucide="timer-reset"></i>
+                    </span>
+                    <h3>Sulit mulai fokus</h3>
+                    <p>Mahasiswa tahu tugasnya, tetapi sering menunda untuk mulai mengerjakan.</p>
+                  </article>
+                </div>
+              </section>
+
+              <section class="panel">
+                <p class="eyebrow">Affinity diagram</p>
+                <div class="affinity-grid">
+                  <article>
+                    <h3>Capture tugas</h3>
+                    <p>Nama tugas, mata kuliah, kategori, deadline, prioritas, dan catatan.</p>
+                  </article>
+                  <article>
+                    <h3>Findability</h3>
+                    <p>Pencarian tugas, filter status, filter prioritas, dan daftar tugas terurut.</p>
+                  </article>
+                  <article>
+                    <h3>Reminder</h3>
+                    <p>Notifikasi browser, reminder 10 menit, 1 jam, atau 1 hari sebelum deadline.</p>
+                  </article>
+                  <article>
+                    <h3>Progress belajar</h3>
+                    <p>Checklist selesai, statistik produktivitas, mode fokus, dan kalender agenda.</p>
+                  </article>
+                </div>
+              </section>
+
+              <section class="panel">
+                <p class="eyebrow">Prioritas MVP</p>
+                <div class="priority-lanes">
+                  <div>
+                    <strong>Must have</strong>
+                    <span>Tambah/edit/hapus tugas</span>
+                    <span>Deadline & prioritas</span>
+                    <span>Checklist selesai</span>
+                    <span>Reminder custom</span>
+                  </div>
+                  <div>
+                    <strong>Should have</strong>
+                    <span>Search & filter</span>
+                    <span>Kalender agenda</span>
+                    <span>Export kalender</span>
+                    <span>Mode fokus</span>
+                  </div>
+                  <div>
+                    <strong>Nice to have</strong>
+                    <span>Integrasi Google Calendar</span>
+                    <span>Widget mobile</span>
+                    <span>Gamifikasi progres</span>
+                    <span>Rekomendasi AI</span>
+                  </div>
+                </div>
+              </section>
+
+              <section class="panel">
+                <p class="eyebrow">Crazy 8 terbaru</p>
+                <ol class="crazy-list">
+                  <li>Rekomendasi jadwal otomatis</li>
+                  <li>Template tugas per mata kuliah</li>
+                  <li>Mode fokus Pomodoro</li>
+                  <li>Reminder bertingkat</li>
+                  <li>Progress mingguan</li>
+                  <li>Widget deadline hari ini</li>
+                  <li>Sinkron Google Calendar</li>
+                  <li>Badge streak belajar</li>
+                </ol>
+              </section>
+
+              <section class="panel flow-panel">
+                <p class="eyebrow">User flow utama</p>
+                <div class="flow-line">
+                  <span>Buka aplikasi</span>
+                  <span>Lihat dashboard</span>
+                  <span>Tambah tugas</span>
+                  <span>Atur reminder</span>
+                  <span>Cari/filter tugas</span>
+                  <span>Mulai fokus</span>
+                  <span>Terima notifikasi</span>
+                  <span>Checklist selesai</span>
+                </div>
+              </section>
+            </div>
+          </section>
+        </main>
+      </div>
+    </div>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+    <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+    <script src="script.js"></script>
+  </body>
+</html>
